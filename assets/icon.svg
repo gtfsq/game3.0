@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7f1e2"/>
+      <stop offset="1" stop-color="#e3d7bd"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2c2721"/>
+      <stop offset="1" stop-color="#12100d"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="26" fill="url(#paper)"/>
+  <rect x="10" y="10" width="172" height="172" rx="18" fill="none" stroke="#191713" stroke-opacity=".28" stroke-width="2"/>
+  <!-- 一枚朱印 -->
+  <rect x="124" y="118" width="44" height="44" rx="4" fill="none" stroke="#ad3a2c" stroke-width="5"/>
+  <text x="146" y="151" font-family="KaiTi, STKaiti, serif" font-size="30" fill="#ad3a2c" text-anchor="middle">轨</text>
+  <!-- 一笔「字」的骨架 -->
+  <g stroke="url(#ink)" stroke-linecap="round" fill="none">
+    <path d="M52 48 C 78 44, 104 47, 132 44" stroke-width="10"/>
+    <path d="M92 30 C 92 62, 91 94, 92 128" stroke-width="9"/>
+    <path d="M52 74 C 76 72, 106 73, 132 71" stroke-width="8"/>
+    <path d="M58 132 C 74 116, 88 108, 102 102" stroke-width="8"/>
+    <path d="M100 106 C 112 118, 124 132, 136 146" stroke-width="8"/>
+    <path d="M48 154 C 78 148, 112 149, 144 146" stroke-width="7"/>
+  </g>
+</svg>

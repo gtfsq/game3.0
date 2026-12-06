@@ -1,0 +1,25 @@
+/* 字体：马善政毛笔体（标题 / 大字）+ 思源宋体（正文）。
+   都是本地文件，离线也能显示，不依赖 Google Fonts。 */
+@font-face {
+  font-family: 'Ma Shan Zheng';
+  src: url('../assets/fonts/ma-shan-zheng.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Serif SC';
+  src: url('../assets/fonts/noto-serif-sc-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Serif SC';
+  src: url('../assets/fonts/noto-serif-sc-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}

@@ -95,6 +95,37 @@ Windows 上也可以直接双击 **`start.cmd`**，它会起服务并打开浏�
 
 ---
 
+## 部署到 GitHub Pages
+
+这个项目是「多文件」结构（`index.html` + `styles/` + `src/` + `assets/`）。用 GitHub 网页上传时，**必须把文件夹一起传上去**；只传根目录那几个文件，页面会变成没有样式的纯文字（`styles/app.css`、`src/main.js` 全部 404）。
+
+两条路：
+
+**A. 最省事：用单文件版**
+
+```bash
+npm run build:single     # 生成 dist/index.html（CSS/JS/字体全内联，约 1.3MB）
+```
+
+把 `dist/index.html` 上传并**覆盖仓库根目录的 index.html** 即可，其他文件夹都不需要。
+以后改完源码重新跑一次 `npm run build:single` 再上传。
+
+**B. 完整结构：用 git 推**
+
+```bash
+cd zihgui-p1
+git init -b main
+git add .
+git commit -m "字轨重制版"
+git remote add origin https://github.com/gtfsq/game3.0.git
+git push -u origin main --force
+```
+
+推完确认仓库根目录直接有 `index.html`、`src/`、`styles/`、`assets/`，而不是套了一层 `zihgui-p1/`。
+Pages 设置：Settings → Pages → Deploy from a branch → `main` / `(root)`。
+
+> 注意：`node_modules/` 不要传（`.gitignore` 已排除）。Pages 更新后浏览器强刷一次 `Ctrl+Shift+R`。
+
 ## 目录
 
 ```
@@ -142,6 +173,8 @@ npm run balance      # 机器人跑全部关卡，打印用时/血量/墨（调�
 npm test             # 流程自检，15 项断言
 npm run shots        # 截图到 shots/，同时检查 console 报错
 npm run test:touch   # 触屏自检：摇杆、普攻、技能（4 项断言）
+npm run build:single # 打单文件版 dist/index.html（部署用）
+npm run test:single  # 单文件版自检：http 与 file:// 各跑一遍
 npm run fonts        # 改完文案后重新裁字体（需要 pip install fonttools brotli）
 ```
 

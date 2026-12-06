@@ -10,9 +10,12 @@
     "test": "node tools/test-flow.mjs",
     "shots": "node tools/shots.mjs",
     "fonts": "python tools/subset_fonts.py",
-    "test:touch": "node tools/test-touch.mjs"
+    "test:touch": "node tools/test-touch.mjs",
+    "build:single": "node tools/build-single.mjs",
+    "test:single": "node tools/test-single.mjs"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "playwright-core": "^1.49.0"
   },
   "dependencies": {
