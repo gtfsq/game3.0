@@ -1,0 +1,22 @@
+{
+  "name": "zigui-p1",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "字轨 · 以字为刃 — 水墨书法题材的动作 roguelite（重制版）",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "balance": "node tools/balance.mjs",
+    "test": "node tools/test-flow.mjs",
+    "shots": "node tools/shots.mjs",
+    "fonts": "python tools/subset_fonts.py",
+    "test:touch": "node tools/test-touch.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  },
+  "dependencies": {
+    "@fontsource/ma-shan-zheng": "^5.1.0",
+    "@fontsource/noto-serif-sc": "^5.1.0"
+  }
+}

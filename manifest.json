@@ -1,0 +1,14 @@
+{
+  "name": "字轨 · 以字为刃",
+  "short_name": "字轨",
+  "description": "水墨书法题材的动作 roguelite：以字为刃，以轨为形。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#efe7d4",
+  "theme_color": "#efe7d4",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

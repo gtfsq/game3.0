@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#efe7d4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="字轨 · 以字为刃。一款水墨书法题材的动作 roguelite。">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon.svg">
+<title>字轨 · 以字为刃</title>
+<link rel="stylesheet" href="styles/fonts.css">
+<link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+
+<!-- 背景：远山、墨晕、一笔飞白。纯装饰，不接事件 -->
+<svg id="wash" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="washA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6d6557" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#6d6557" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="washB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ad3a2c" stop-opacity=".10"/>
+      <stop offset="1" stop-color="#ad3a2c" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="enso" cx=".5" cy=".5" r=".5">
+      <stop offset=".62" stop-color="#191713" stop-opacity="0"/>
+      <stop offset=".78" stop-color="#191713" stop-opacity=".10"/>
+      <stop offset="1" stop-color="#191713" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur8"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="blur20"><feGaussianBlur stdDeviation="20"/></filter>
+  </defs>
+
+  <!-- 远山三层 -->
+  <path d="M-20 690 C 150 620, 240 700, 380 648 C 520 596, 600 668, 740 630 C 900 586, 1010 664, 1160 620 C 1280 586, 1380 640, 1460 612 L1460 920 L-20 920 Z"
+        fill="url(#washA)" filter="url(#blur20)"/>
+  <path d="M-20 760 C 180 706, 300 780, 470 736 C 640 692, 760 772, 940 730 C 1100 692, 1260 764, 1460 726 L1460 920 L-20 920 Z"
+        fill="#4a453d" opacity=".10" filter="url(#blur8)"/>
+  <path d="M-20 830 C 200 792, 360 852, 560 816 C 760 780, 940 848, 1120 812 C 1260 784, 1380 828, 1460 806 L1460 920 L-20 920 Z"
+        fill="#191713" opacity=".12"/>
+
+  <!-- 右上：一轮淡月 -->
+  <circle cx="1216" cy="176" r="96" fill="#f7f1e2" opacity=".5"/>
+  <circle cx="1216" cy="176" r="140" fill="url(#enso)"/>
+
+  <!-- 左侧：一笔竖锋（像落款） -->
+  <g opacity=".13" stroke="#191713" stroke-linecap="round" fill="none">
+    <path d="M96 120 C 104 210, 96 300, 108 402" stroke-width="34" filter="url(#blur8)" opacity=".4"/>
+    <path d="M96 120 C 104 210, 96 300, 108 402" stroke-width="14"/>
+    <path d="M142 176 C 150 226, 146 268, 154 322" stroke-width="7" opacity=".7"/>
+    <path d="M64 240 C 74 268, 72 286, 78 312" stroke-width="5" opacity=".5"/>
+  </g>
+
+  <!-- 右下：一抹朱砂 -->
+  <path d="M1010 806 C 1120 772, 1230 792, 1330 764 L1330 812 C 1230 838, 1120 820, 1010 854 Z"
+        fill="url(#washB)"/>
+
+  <!-- 飞白断笔 -->
+  <g stroke="#191713" stroke-linecap="round" opacity=".10">
+    <path d="M240 500 L 330 492" stroke-width="2"/>
+    <path d="M282 520 L 402 508" stroke-width="1.4"/>
+    <path d="M900 420 L 1010 414" stroke-width="1.6"/>
+    <path d="M950 444 L 1064 436" stroke-width="1"/>
+  </g>
+</svg>
+
+<!-- 画布 + HUD：由 JS 按 16:9 摆到屏幕中间 -->
+<div id="stageWrap" class="hidden">
+  <canvas id="stage"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-tl">
+      <div class="vitals">
+        <div class="vrow">
+          <span class="vlabel">血</span>
+          <div class="bar hp"><i id="hpFill"></i></div>
+          <span class="vnum" id="hpNum">118</span>
+        </div>
+        <div class="vrow">
+          <span class="vlabel">墨</span>
+          <div class="bar ink"><i id="inkFill"></i></div>
+          <span class="vnum inknum" id="inkNum">76</span>
+        </div>
+      </div>
+      <div class="slots" id="slotRow"></div>
+    </div>
+
+    <div class="hud-tc">
+      <div class="st" id="stageLabel">第 1 关 · 立楷</div>
+      <div class="wv" id="waveDots"></div>
+      <div class="boss-bar hidden" id="bossBar">
+        <span class="bn" id="bossName">碑</span>
+        <div class="bb"><i id="bossFill"></i></div>
+      </div>
+    </div>
+
+    <div class="hud-tr">
+      <button class="pause-btn pe" id="btnPause">‖ 暂停</button>
+      <div class="fury hidden" id="furyWrap">
+        <span id="furyLabel">兽性</span>
+        <div class="fbar"><i id="furyFill"></i></div>
+      </div>
+      <div class="combo" id="comboBox"><b id="comboNum">0</b><span>连</span></div>
+    </div>
+
+    <div class="hint" id="hint"></div>
+
+    <div class="joy pe" id="joyPad"><i class="knob" id="joyKnob"></i><span class="lbl">走</span></div>
+
+    <div class="btns">
+      <button class="rune sty pe" id="btnStyle">换<small>式</small></button>
+      <button class="rune sk2 pe" id="btnSkill2">技<small>二</small><i class="cd" id="cd2"></i></button>
+      <button class="rune sk1 pe" id="btnSkill1">技<small>一</small><i class="cd" id="cd1"></i></button>
+      <button class="rune ult pe" id="btnUlt">大<small>必杀</small><i class="cd" id="cdUlt"></i></button>
+      <button class="rune big pe" id="btnAttack">攻<small>点 · 蓄</small><i class="cd" id="cdAtk"></i><span class="ring" id="chargeRing"></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 大厅 ================= -->
+<div id="lobby">
+  <header class="lobby-head">
+    <div class="brand">
+      <div class="seal-mark">轨</div>
+      <h1>字 轨</h1>
+      <div class="sub">以 字 为 刃 · 以 轨 为 形</div>
+    </div>
+    <div class="head-right">
+      <button class="chip" id="btnSfx">音 效 · 开</button>
+      <button class="chip" id="btnHelp">玩 法</button>
+      <div class="jade"><i class="dot"></i><span>墨玉</span><b id="jadeCount">0</b></div>
+    </div>
+  </header>
+
+  <main class="lobby-grid">
+    <section class="panel stages">
+      <h2>关 卡</h2>
+      <div class="hint-line" id="stageHint">一关一段路。破了前一关，才开下一关。</div>
+      <div class="stage-list" id="stageList"></div>
+    </section>
+
+    <section class="panel roles">
+      <h2>书 体</h2>
+      <div class="job-row" id="jobList"></div>
+      <h2>字</h2>
+      <div class="weapon-row" id="weaponList"></div>
+      <div id="skillRow" class="skill-row"></div>
+      <div class="slot-block">
+        <div class="rad-title">四 格 · 装 在 哪 一 格 决 定 什 么 时 候 生 效</div>
+        <div class="slot-strip">
+          <div><b>上</b><span>出手先炸</span></div>
+          <div><b>左</b><span>一路留印</span></div>
+          <div><b>右</b><span>到头补爆</span></div>
+          <div><b>下</b><span>落点留墨</span></div>
+        </div>
+      </div>
+      <div class="rad-block">
+        <div class="rad-title">部 首 · 局 内 长 出 来</div>
+        <div class="rad-row" id="radRow"></div>
+      </div>
+    </section>
+
+    <section class="panel build">
+      <h2>色</h2>
+      <div class="color-row" id="colorList"></div>
+      <div class="build-info" id="buildInfo"></div>
+      <div class="start-wrap">
+        <button class="btn-primary" id="btnStart">入 局<small>ENTER</small></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lobby-foot">
+    <div id="footHint">点卡片选关、选人、选字。<span class="keys">WASD 走 · 鼠标瞄准 · 左键攻击 · K/L 技能 · U 必杀</span></div>
+    <button class="link-btn" id="btnRecords">战 绩</button>
+  </footer>
+</div>
+
+<!-- ================= 战斗内弹层 ================= -->
+<div id="reward" class="overlay hidden">
+  <div class="sheet">
+    <h2>拾 得 一 笔</h2>
+    <div class="sub" id="rewardSub">选一样，带进下一波</div>
+    <div class="reward-row" id="rewardRow"></div>
+    <div class="sub" style="margin-top:16px">点卡片 · 或按 1 / 2 / 3</div>
+  </div>
+</div>
+
+<div id="result" class="overlay hidden">
+  <div class="sheet">
+    <h2 id="resultTitle">战 罢</h2>
+    <div class="sub" id="resultSub">一 局 终 了</div>
+    <div class="result-main">
+      <div class="seal-big" id="resultSeal">S</div>
+      <div class="result-info">
+        <div class="rt" id="resultRank">入 神</div>
+        <div class="rs" id="resultLine">第 1 关 · 立楷</div>
+      </div>
+    </div>
+    <div class="stat-grid" id="resultStats"></div>
+    <div class="result-actions">
+      <button class="btn solid" id="btnNext">下 一 关</button>
+      <button class="btn" id="btnRetry">重 来</button>
+      <button class="btn ghost" id="btnBack">回 大 厅</button>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <div class="sheet pause-sheet">
+    <h2>暂 停</h2>
+    <div class="sub">停在半途，笔还悬着</div>
+    <div style="margin-top:18px">
+      <button class="btn solid" id="btnResume">继 续</button>
+      <button class="btn" id="btnPauseHelp">玩 法</button>
+      <button class="btn ghost" id="btnQuit">回 大 厅</button>
+    </div>
+  </div>
+</div>
+
+<div id="help" class="overlay hidden">
+  <div class="sheet">
+    <h2>玩 法</h2>
+    <div class="sub">五 件 事 · 一 分 钟 看 完</div>
+    <div class="help-grid">
+      <div class="help-block">
+        <h3>走 与 打</h3>
+        <p>左下摇杆走位；右下「攻」点一下是普攻，<b>按住蓄力</b>，松手放<b>破式</b>；蓄满会自动放<b>必杀笔</b>。</p>
+        <p>鼠标 / 手指按在战场上，可以手动瞄准；不碰的话会自动咬最近的坏字。</p>
+      </div>
+      <div class="help-block">
+        <h3>式</h3>
+        <p>「换」切换笔势，同一把字有四种写法：<b>直</b>（最远）、<b>弧</b>（最宽）、<b>波</b>（三段）、<b>环</b>（绕身一圈）。</p>
+        <p>笔势改了，判定范围也跟着改——画出来的线就是打到的范围。</p>
+      </div>
+      <div class="help-block">
+        <h3>墨 与 技能</h3>
+        <p>放招要墨。墨靠命中回（<b>+2.2</b>）、击杀回（<b>+5.5</b>），近墨枯时回得更快。</p>
+        <p>技能键：短按＝招一，长按 0.4 秒＝招二。大招一局能放两三次，挑时候。</p>
+      </div>
+      <div class="help-block">
+        <h3>部 首</h3>
+        <p>清一波可以拿一个部首。装在哪一格决定<b>什么时候</b>生效：上＝出手先炸、左＝一路留印、右＝到头补爆、下＝落点留墨。</p>
+        <p>色 × 部首凑齐会有<b>共鸣</b>，长出一条新规则。</p>
+      </div>
+      <div class="help-block">
+        <h3>兽 · 兽 性</h3>
+        <p>兽普攻不耗墨，但没一寸远程。<b>贴身</b>才攒兽性：命中 +6、附近有怪每秒 +4；跑远了会散。</p>
+        <p>攒满进<b>狂兽</b>：攻速 ×1.45、伤害 +18%、咬人回血，但挨打多一成。命中能把狂兽续下去，最长 10.5 秒。</p>
+      </div>
+      <div class="help-block">
+        <h3>评 级</h3>
+        <p>清关看两样：<b>剩下多少血</b>和<b>用了多久</b>。血七成以上、时间达标才是 <b>S</b>。墨玉按评级给，拿去局外买字。</p>
+      </div>
+    </div>
+    <div class="help-block" style="margin-top:18px">
+      <h3>键 盘</h3>
+      <div class="help-keys">
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 走</div>
+        <div><kbd>鼠标</kbd> 瞄准</div>
+        <div><kbd>左键</kbd> 攻击（按住蓄力）</div>
+        <div><kbd>右键</kbd> 也攻击</div>
+        <div><kbd>K</kbd> 技能一</div>
+        <div><kbd>L</kbd> 技能二</div>
+        <div><kbd>U</kbd> 必杀</div>
+        <div><kbd>Q</kbd> 换式</div>
+        <div><kbd>E</kbd> 换字</div>
+        <div><kbd>Esc</kbd> 暂停</div>
+      </div>
+    </div>
+    <div class="result-actions">
+      <button class="btn solid" id="btnHelpClose">知 道 了</button>
+    </div>
+  </div>
+</div>
+
+<!-- 进关黑场 -->
+<div id="curtain"><div class="cw"><div class="ct" id="curtainTitle">立 楷</div><div class="cs" id="curtainSub">第 1 关</div></div></div>
+
+<div id="rotateHint"><div class="ph"></div><p>把 手 机 横 过 来</p></div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
